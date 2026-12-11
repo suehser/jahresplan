@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="2027">
+<meta name="theme-color" content="#F0E5D6">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Jahresplan 2027</title>
+<style>
+:root{
+  --sand:#F0E5D6;
+  --sand-2:#F8F1E7;
+  --pflaume:#35203E;
+  --pflaume-soft:#6A5173;
+  --pflaume-faint:#A595AC;
+  --petrol:#227E88;
+  --altrosa:#BE6E86;
+  --linie:#DBCBB8;
+  --serif:"Fraunces",Georgia,serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--sand);color:var(--pflaume);
+  font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#app{max-width:38rem;margin:0 auto;padding:1.25rem 1rem 5rem}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input{font:inherit;color:inherit}
+h2{font-family:var(--serif);font-weight:600;font-size:1.0625rem;margin:2.25rem 0 .75rem}
+.klein{font-size:.8125rem;color:var(--pflaume-soft)}
+
+/* Login */
+.login{max-width:20rem;margin:16vh auto 0}
+.login h1{font-family:var(--serif);font-size:1.875rem;font-weight:600;margin:0 0 .375rem}
+.login p{color:var(--pflaume-soft);font-size:.9375rem;margin:0 0 1.5rem}
+.login input{display:block;width:100%;padding:.8125rem .875rem;margin-bottom:.625rem;
+  background:var(--sand-2);border:1px solid var(--linie);border-radius:10px}
+.login button{width:100%;padding:.8125rem;background:var(--pflaume);color:var(--sand);
+  border-radius:10px;font-weight:600;margin-top:.375rem}
+.fehler{color:var(--altrosa);font-size:.875rem;margin:.75rem 0 0;min-height:1.25rem}
+.laedt{color:var(--pflaume-faint);text-align:center;margin:16vh 0 0}
+
+/* Reiter */
+.reiter{display:flex;gap:.25rem;background:var(--sand-2);border:1px solid var(--linie);
+  border-radius:12px;padding:.25rem;margin-bottom:1.75rem;position:sticky;top:.5rem;z-index:10}
+.reiter button{flex:1;padding:.5rem .25rem;border-radius:9px;font-size:.8125rem;font-weight:500;
+  color:var(--pflaume-soft);white-space:nowrap}
+.reiter button.an{background:var(--pflaume);color:var(--sand);font-weight:600}
+
+/* Dashboard */
+.jahr{display:flex;align-items:center;gap:1.25rem;margin-bottom:.5rem}
+.ring{flex:none;position:relative;width:104px;height:104px}
+.ring svg{transform:rotate(-90deg)}
+.ring .innen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;line-height:1.1}
+.ring .proz{font-family:var(--serif);font-size:1.375rem;font-weight:600}
+.ring .lab{font-size:.625rem;color:var(--pflaume-soft);max-width:72px}
+.jahr .text h1{font-family:var(--serif);font-size:3rem;font-weight:700;margin:0;line-height:.95;letter-spacing:-.02em}
+.wort{font-family:var(--serif);font-size:1.25rem;color:var(--petrol);margin:.25rem 0 0;font-weight:600}
+
+.kennzahlen{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1.5rem 0}
+.kz{background:var(--sand-2);border:1px solid var(--linie);border-radius:11px;padding:.625rem .5rem;text-align:center}
+.kz b{display:block;font-family:var(--serif);font-size:1.25rem;font-weight:600;line-height:1.2}
+.kz span{display:block;font-size:.625rem;color:var(--pflaume-soft);margin-top:.125rem;line-height:1.25}
+
+.heute{background:var(--pflaume);color:var(--sand);border-radius:14px;padding:1.125rem;margin:1.5rem 0}
+.heute .kopf{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;opacity:.7}
+.heute .schritt{font-family:var(--serif);font-size:1.25rem;font-weight:600;margin:.5rem 0 .25rem;line-height:1.3}
+.heute .herkunft{font-size:.8125rem;opacity:.65}
+.heute .uhr{font-family:var(--serif);font-size:2.25rem;font-weight:600;font-variant-numeric:tabular-nums;margin:.75rem 0 .5rem}
+.heute .knoepfe{display:flex;gap:.5rem;flex-wrap:wrap}
+.heute button{padding:.5rem .875rem;border-radius:9px;font-size:.875rem;font-weight:600;
+  background:rgba(240,229,214,.16);color:var(--sand)}
+.heute button.haupt{background:var(--sand);color:var(--pflaume)}
+.heute button.start{background:var(--petrol);color:#fff}
+
+.bereich{border-top:1px solid var(--linie);padding:1rem 0}
+.bereich h3{font-family:var(--serif);font-size:1rem;font-weight:600;margin:0 0 .625rem}
+.ziel-zeile{margin:0 0 .75rem}
+.ziel-kopf{display:flex;gap:.625rem;align-items:baseline;font-size:.9375rem}
+.ziel-kopf .t{flex:1}
+.ziel-kopf .p{font-size:.75rem;color:var(--pflaume-soft);font-variant-numeric:tabular-nums}
+.balken{height:5px;background:var(--linie);border-radius:3px;margin-top:.3125rem;overflow:hidden}
+.balken i{display:block;height:100%;background:var(--petrol);border-radius:3px;transition:width .3s ease}
+.balken i.fertig{background:var(--altrosa)}
+.leer-hinweis{color:var(--pflaume-faint);font-size:.875rem}
+
+.punkte-jahr{display:flex;flex-wrap:wrap;gap:3px;margin-top:.75rem}
+.tag{width:7px;height:7px;border-radius:2px;background:var(--linie)}
+.tag.voll{background:var(--petrol)}
+.tag.heute{outline:1.5px solid var(--altrosa);outline-offset:1px}
+
+/* 5-Minuten */
+.timer-gross{text-align:center;padding:1.75rem 0 1.25rem}
+.timer-gross .uhr{font-family:var(--serif);font-size:4rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.timer-gross .knoepfe{display:flex;gap:.5rem;justify-content:center;margin-top:1.125rem;flex-wrap:wrap}
+.timer-gross button{padding:.625rem 1.125rem;border-radius:10px;font-weight:600;font-size:.9375rem;
+  border:1px solid var(--linie);background:var(--sand-2)}
+.timer-gross button.start{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+.timer-gross button.erledigt{background:var(--pflaume);color:var(--sand);border-color:var(--pflaume)}
+
+.s-zeile{display:flex;gap:.75rem;align-items:flex-start;padding:.75rem 0;border-bottom:1px solid var(--linie)}
+.haken{flex:none;width:19px;height:19px;border-radius:6px;border:1.5px solid var(--pflaume-faint);
+  position:relative;top:2px;transition:background .15s,border-color .15s,transform .15s}
+.haken:active{transform:scale(.9)}
+.s-zeile.fertig .haken{background:var(--petrol);border-color:var(--petrol)}
+.haken svg{position:absolute;inset:0;opacity:0}
+.s-zeile.fertig .haken svg{opacity:1}
+.s-text{flex:1;font-size:.9375rem;line-height:1.4}
+.s-text small{display:block;color:var(--pflaume-soft);font-size:.75rem;margin-top:.125rem}
+.s-zeile.fertig .s-text{color:var(--pflaume-soft)}
+.s-weg{color:var(--pflaume-faint);padding:0 .25rem;flex:none}
+.neu-feld{display:flex;gap:.75rem;align-items:center;padding:.875rem 0;border-bottom:1px solid var(--linie)}
+.neu-feld .haken{border-style:dashed;top:0}
+.neu-feld input{flex:1;border:0;background:none;min-width:0}
+.filter{display:flex;gap:.375rem;flex-wrap:wrap;margin:.5rem 0 1rem}
+.filter button{font-size:.75rem;padding:.3125rem .625rem;border-radius:20px;border:1px solid var(--linie);color:var(--pflaume-soft)}
+.filter button.an{background:var(--pflaume);color:var(--sand);border-color:var(--pflaume)}
+
+/* Bingo */
+.bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:.3125rem;margin-top:1rem}
+.feld{aspect-ratio:1;background:var(--sand-2);border:1px solid var(--linie);border-radius:9px;
+  padding:.25rem;font-size:.5rem;line-height:1.2;display:flex;align-items:center;justify-content:center;
+  text-align:center;overflow:hidden;transition:background .18s,color .18s}
+.feld.an{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+.feld.frei{background:var(--altrosa);color:#fff;border-color:var(--altrosa);font-weight:600}
+.bingo-ruf{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--altrosa);
+  text-align:center;margin:1rem 0 0}
+
+/* Roadmap */
+.quartal{border:1px solid var(--linie);border-radius:13px;padding:1rem;margin-bottom:.75rem;background:var(--sand-2)}
+.quartal.jetzt{border-color:var(--petrol);border-width:2px;background:#fff}
+.quartal .q-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.quartal h3{font-family:var(--serif);font-size:1.125rem;font-weight:600;margin:0}
+.quartal .jetzt-tag{font-size:.6875rem;color:var(--petrol);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.quartal .fokus{font-size:.875rem;color:var(--pflaume-soft);margin:.375rem 0 .75rem}
+.quartal ul{margin:0;padding-left:1.125rem;font-size:.9375rem}
+.quartal li{margin-bottom:.25rem}
+
+/* Check */
+.banner{background:var(--altrosa);color:#fff;border-radius:12px;padding:.875rem 1rem;margin-bottom:1.25rem;
+  display:flex;gap:.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner button{background:#fff;color:var(--altrosa);padding:.375rem .75rem;border-radius:8px;font-weight:600;font-size:.8125rem}
+.check-zeile{padding:.75rem 0;border-bottom:1px solid var(--linie)}
+.check-zeile p{margin:0 0 .5rem;font-size:.9375rem}
+.check-zeile .wahl{display:flex;gap:.375rem;flex-wrap:wrap}
+.check-zeile .wahl button{font-size:.75rem;padding:.3125rem .625rem;border-radius:20px;border:1px solid var(--linie)}
+.check-zeile .wahl button.an{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+
+.fuss{margin-top:3rem;display:flex;gap:1rem;font-size:.8125rem;color:var(--pflaume-faint)}
+.offline{color:var(--altrosa);font-size:.8125rem;margin:.5rem 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:focus-visible{outline:2px solid var(--petrol);outline-offset:3px;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="app"><p class="laedt">Einen Moment…</p></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+         setPersistence, browserLocalPersistence }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue, set, remove, push }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const ROOT = 'jahresplan';
+const JAHR = 2027;
+const WORT = 'Umsetzen';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCVVXXPsxB-QUGQhDqZnkFIyPiAORyFPyE",
+  authDomain: "einkaufsliste-die-suehsen.firebaseapp.com",
+  databaseURL: "https://einkaufsliste-die-suehsen-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "einkaufsliste-die-suehsen",
+  storageBucket: "einkaufsliste-die-suehsen.firebasestorage.app",
+  messagingSenderId: "872606696030",
+  appId: "1:872606696030:web:24673a3459ffc61d976acf"
+};
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getDatabase(fbApp);
+
+/* ========== Bereiche ========== */
+const BEREICHE = [
+  ['arbeit','Arbeit und Business'],
+  ['gewerbe','Gewerbe'],
+  ['gesundheit','Gesundheit und Körper'],
+  ['freundschaft','Freundschaft und Spaß'],
+  ['zuhause','Zuhause und Me-Time'],
+  ['wachstum','Persönliches Wachstum'],
+  ['familie','Familie und Liebe'],
+  ['geld','Geld'],
+  ['kopf','Kopf und Seele']
+];
+
+/* ========== Ziele ==========
+   q: 1-4 Startquartal, 0 = läuft das ganze Jahr
+   w: wiederholbar (Gewohnheit)  ·  z: Zielwert an Erledigungen            */
+const ZIELE = [
+ {id:'a1',b:'arbeit',q:2,w:false,t:'Drei weitere Prozesse automatisiert',
+  s:['Fünf nervige Handgriffe der Woche aufschreiben','Den teuersten davon markieren','Eine Beispieldatei in einen Ordner legen','Erste Abfrage in Power Query anlegen','Ergebnis einmal gegen die Handarbeit prüfen']},
+ {id:'a2',b:'arbeit',q:3,w:false,t:'Geräte-Kompass eingeführt',
+  s:['Ziel des Geräte-Kompass in drei Sätzen notieren','Eine Filiale als Pilot auswählen','Ansprechpartner anschreiben','Einen Entwurf-Screenshot anfertigen','Rückmeldung nach dem Pilot notieren']},
+ {id:'a3',b:'arbeit',q:0,w:true,z:120,t:'An drei Tagen pro Woche um 16 Uhr Schluss',
+  s:['Feierabend für morgen in den Kalender setzen','Letzte Aufgabe um 15:45 auf morgen schieben','Rechner zuklappen und Tasche packen','Haken in die Wochenliste setzen']},
+
+ {id:'g1',b:'gewerbe',q:4,w:false,t:'150.000 € Jahresumsatz (2026: 100.000 €)',
+  s:['Umsatz des Vormonats eintragen','Monatsziel von 12.500 € danebenschreiben','Drei zuletzt gut gelaufene Artikel heraussuchen','Nachschub davon zum Einkauf vormerken']},
+ {id:'g2',b:'gewerbe',q:4,w:false,t:'10.000 € Gewinn',
+  s:['Kosten des Vormonats eintragen','Einen Artikel mit dünner Marge markieren','Preis dieses Artikels anpassen','Gewinn je Plattform einmal vergleichen']},
+ {id:'g3',b:'gewerbe',q:0,w:true,z:48,t:'Keller an jedem Monatsende kartonfrei',
+  s:['Fünf leere Kartons zusammenfalten','Eine Lieferung auspacken und Verpackung sofort entsorgen','Ein Regalfach freiräumen','Foto vom Keller am Monatsende machen']},
+
+ {id:'h1',b:'gesundheit',q:2,w:false,t:'Halbmarathon gelaufen',
+  s:['Einen Halbmarathon-Termin heraussuchen','Anmeldeseite als Lesezeichen speichern','Laufschuhe an die Haustür stellen','Drei Lauftermine der Woche eintragen','Kilometer nach dem Lauf notieren']},
+ {id:'h2',b:'gesundheit',q:0,w:true,z:180,t:'Mehr Tage ohne Süßigkeiten als mit',
+  s:['Haken für den heutigen Tag setzen','Obst für morgen bereitlegen','Eine Süßigkeit aus dem Sichtfeld räumen']},
+ {id:'h3',b:'gesundheit',q:0,w:true,z:36,t:'Zwölfmal selbst gebacken',
+  s:['Ein Backrezept fürs Wochenende aussuchen','Zutaten auf die Einkaufsliste setzen','Blech und Form bereitstellen']},
+ {id:'h4',b:'gesundheit',q:0,w:true,z:36,t:'Zwölf neue Rezepte ausprobiert',
+  s:['Ein neues Rezept speichern','Zutaten auf die Einkaufsliste setzen','Nach dem Kochen Note von 1 bis 5 notieren']},
+ {id:'h5',b:'gesundheit',q:0,w:true,z:150,t:'Am 31.12. höchstens 90 kg',
+  s:['Morgens auf die Waage stellen','Wert in die Liste eintragen','Wasserflasche für den Tag füllen']},
+
+ {id:'z1',b:'zuhause',q:1,w:false,t:'Im Schützenverein angefangen',
+  s:['Verein in der Nähe heraussuchen','Trainingszeiten notieren','Kurze Nachricht an den Verein schreiben','Termin für den ersten Besuch eintragen','Nach dem Besuch entscheiden: weitermachen oder nicht']},
+ {id:'z2',b:'zuhause',q:0,w:true,z:120,t:'In 40 Wochen den verteilten Putzplan geschafft',
+  s:['Den heutigen Putzabschnitt aus der Liste lesen','Timer auf 5 Minuten stellen und loslegen','Abschnitt abhaken']},
+ {id:'z3',b:'zuhause',q:0,w:true,z:36,t:'Pflegeaufgaben im Turnus erledigt',
+  s:['Die fällige Aufgabe des Monats heraussuchen','Pflegemittel bereitstellen','Datum nach Erledigung notieren']},
+ {id:'z4',b:'zuhause',q:0,w:true,z:80,t:'An einem Abend pro Woche Handy ab 22 Uhr weg',
+  s:['Handy-Abend für diese Woche festlegen','Fokus-Modus für 22 Uhr einstellen','Handy in die Schublade legen']},
+ {id:'z5',b:'zuhause',q:0,w:true,z:80,t:'In 40 Wochen ein Couple-Abend',
+  s:['Abend mit meiner Frau abstimmen','Termin in den Kalender eintragen','Etwas zu knabbern besorgen']},
+
+ {id:'f1',b:'familie',q:2,w:false,t:'Urlaub zu dritt gemacht',
+  s:['Zeitraum mit meiner Frau abstimmen','Drei Regionen auf einen Zettel schreiben','Eine Unterkunft als Favorit speichern','Urlaub beim Arbeitgeber einreichen','Anzahlungstermin notieren']},
+ {id:'f2',b:'familie',q:0,w:true,z:120,t:'Wöchentlich eine Aufgabe fest übernommen',
+  s:['Eine Aufgabe für diese Woche auswählen','Aufgabe erledigen, bevor sie angesprochen wird','Am Sonntag Haken setzen']},
+ {id:'f3',b:'familie',q:0,w:true,z:18,t:'Sechsmal Blumen mitgebracht',
+  s:['Erinnerung für den nächsten Blumentag setzen','Auf dem Heimweg am Laden halten','Ein Kompliment dazu sagen']},
+
+ {id:'w1',b:'wachstum',q:0,w:true,z:150,t:'Sofort erledigt statt aufgeschoben',
+  s:['Die kleinste offene Aufgabe sofort machen','Eine aufgeschobene Sache auf einen Zettel schreiben','Die Zettel-Aufgabe heute noch erledigen']},
+ {id:'w2',b:'wachstum',q:0,w:true,z:36,t:'Zwölfmal eine fremde Person angesprochen',
+  s:['Einen Einstiegssatz zurechtlegen','Eine Person im Alltag ansprechen','Abends in die Liste eintragen']},
+ {id:'w3',b:'wachstum',q:0,w:true,z:300,t:'An 300 Tagen den täglichen Stoiker gelesen',
+  s:['Buch auf den Nachttisch legen','Tageseintrag lesen','Einen Satz daraus markieren']},
+
+ {id:'m1',b:'geld',q:1,w:false,t:'Altersvorsorge-Fonds eröffnet und bespart',
+  s:['Drei Anbieter auf einen Zettel schreiben','Unterlagen für die Eröffnung bereitlegen','Depot eröffnen','Sparrate festlegen','Erste Ausführung im Kalender vermerken']},
+ {id:'m2',b:'geld',q:4,w:false,t:'Finanzpuffer am 31.12. nicht kleiner als am 1.1.',
+  s:['Stand des Puffers notieren','Startwert vom 1.1. danebenschreiben','Eine Ausgabe des Monats streichen','Differenz am Monatsende prüfen']},
+ {id:'m3',b:'geld',q:1,w:false,t:'Bis 31.3. über Sondertilgung entschieden',
+  s:['Darlehensvertrag heraussuchen','Erlaubte Sondertilgung je Jahr notieren','Entscheidungstermin für März eintragen','Entscheidung in einem Satz aufschreiben']},
+ {id:'m4',b:'geld',q:3,w:false,t:'Neuen Verdienstweg getestet',
+  s:['Drei Ideen aufschreiben (Affiliate, Social Media, Helferline)','Eine Idee auswählen','Kleinsten möglichen Test festlegen','Test starten','Ergebnis nach vier Wochen notieren']},
+ {id:'m5',b:'geld',q:3,w:false,t:'Gewinnspiel-Bot in zwei weiteren Schritten automatisch',
+  s:['Den nervigsten Handgriff notieren','Einen Testfall dafür aufschreiben','Erste Funktion anlegen','Einen Durchlauf beobachten','Ergebnis in die Liste schreiben']}
+];
+
+const QUARTALE = [
+  {n:1, t:'Q1 · Januar bis März', f:'Fundament legen: Geld geordnet, ein neuer Verein, die Gewohnheiten starten.'},
+  {n:2, t:'Q2 · April bis Juni',  f:'Rauskommen: Beine, Familie und die erste Automatisierung bei der Arbeit.'},
+  {n:3, t:'Q3 · Juli bis September', f:'Werkzeuge bauen: Geräte-Kompass, Bot und ein neuer Verdienstweg.'},
+  {n:4, t:'Q4 · Oktober bis Dezember', f:'Abrechnen: Zahlen im Gewerbe, Puffer prüfen, das Jahr sauber zu Ende bringen.'}
+];
+
+const BINGO = [
+ 'Erster Lauf über 10 km','Depot eröffnet','Erster Abend im Schützenverein','Keller einmal komplett leer','Erstes selbst gebackenes Brot',
+ 'Urlaub gebucht','Eine Woche ohne Süßigkeiten','Erste Automatisierung läuft','Blumen mitgebracht','30 Tage Stoiker am Stück',
+ 'Fremde Person angesprochen','Handy-Abend durchgezogen','FREI','Couple-Abend zweimal in Folge','Dreimal in einer Woche um 16 Uhr Schluss',
+ 'Neues Rezept, das es wieder gibt','Erster Monat über 12.500 € Umsatz','Sondertilgung entschieden','Bot läuft ohne Handgriff durch','Erster Euro aus neuem Verdienstweg',
+ 'Geräte-Kompass vorgestellt','Putzplan vier Wochen am Stück','90 kg auf der Waage','Halbmarathon angemeldet','Pflegeaufgaben einmal alle erledigt'
+];
+const FREI = 12;
+
+/* ========== Zustand ========== */
+let state = { phase:'laedt', tab:'dash', fehler:'', online:true, filter:'offen', checkOffen:false };
+let daten = { erledigt:{}, bingo:{}, eigene:{}, check:{}, skip:{} };
+let uid=null, abmelder=null, tippt=false, nachtragen=false;
+let timer = { rest:300, laeuft:false, handle:null };
+
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const heute = () => iso(new Date());
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const schritte = () => {
+  const l = [];
+  ZIELE.forEach(z => z.s.forEach((t,i)=>l.push({id:z.id+'-'+i, titel:t, ziel:z})));
+  Object.entries(daten.eigene).forEach(([id,e])=>l.push({id:'e-'+id, titel:e.titel, eigen:id, ziel:null}));
+  return l;
+};
+// Erledigungen eines Schritts: Liste von Datums-Strings
+const erl = sid => { const v = daten.erledigt[sid]; return v ? Object.keys(v) : []; };
+const offenHeute = s => {
+  const e = erl(s.id);
+  if (!e.length) return true;
+  if (s.ziel && s.ziel.w) return !e.includes(heute());
+  if (!s.ziel) return !e.includes(heute());
+  return false;
+};
+const zielFortschritt = z => {
+  const n = z.s.reduce((a,_,i)=>a+erl(z.id+'-'+i).length,0);
+  const soll = z.w ? z.z : z.s.length;
+  return Math.min(1, n/soll);
+};
+const alleErledigungen = () => Object.values(daten.erledigt).reduce((a,v)=>a+Object.keys(v).length,0);
+const tageMitSchritt = () => {
+  const t = new Set();
+  Object.values(daten.erledigt).forEach(v=>Object.keys(v).forEach(d=>t.add(d)));
+  return t;
+};
+function serie(){
+  const tage = tageMitSchritt();
+  let n = 0;
+  const d = new Date();
+  if (!tage.has(iso(d))) d.setDate(d.getDate()-1);   // heute noch offen zählt nicht gegen dich
+  while (tage.has(iso(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function jahrAnteil(){
+  const start = new Date(JAHR,0,1), ende = new Date(JAHR+1,0,1), jetzt = new Date();
+  if (jetzt < start) return {vor:true, tage: Math.ceil((start-jetzt)/86400000), anteil:0};
+  if (jetzt >= ende) return {vor:false, tage:0, anteil:1};
+  return {vor:false, tage:0, anteil:(jetzt-start)/(ende-start)};
+}
+const aktQuartal = () => {
+  const j = new Date();
+  if (j.getFullYear() < JAHR) return 0;
+  if (j.getFullYear() > JAHR) return 5;
+  return Math.floor(j.getMonth()/3)+1;
+};
+const checkFaellig = () => {
+  const q = aktQuartal();
+  if (q < 1 || q > 4) return 0;
+  const enden = [[2,31],[5,30],[8,30],[11,31]];
+  const [m,t] = enden[q-1];
+  const stichtag = new Date(JAHR,m,t);
+  return (new Date() >= stichtag && !daten.check['q'+q]) ? q : 0;
+};
+
+/* ========== Firebase ========== */
+setPersistence(auth, browserLocalPersistence).catch(()=>{});
+onAuthStateChanged(auth, n=>{
+  if (abmelder){ abmelder(); abmelder=null; }
+  if (n){ uid=n.uid; state.phase='app'; hoere(); } else { uid=null; state.phase='login'; }
+  render();
+});
+function hoere(){
+  abmelder = onValue(ref(db, ROOT+'/'+uid), snap=>{
+    const v = snap.val() || {};
+    daten = { erledigt:v.erledigt||{}, bingo:v.bingo||{}, eigene:v.eigene||{}, check:v.check||{}, skip:v.skip||{} };
+    sanft();
+  }, ()=>{ /* still */ });
+  onValue(ref(db,'.info/connected'), s=>{ state.online = s.val()===true; sanft(); });
+}
+const pfad = (...t) => ref(db, [ROOT,uid,...t].join('/'));
+
+function fehlerText(c){
+  switch(c){
+    case 'auth/invalid-email': return 'Die E-Mail-Adresse sieht nicht richtig aus.';
+    case 'auth/missing-password': return 'Bitte gib dein Passwort ein.';
+    case 'auth/invalid-credential': case 'auth/wrong-password': case 'auth/user-not-found':
+      return 'E-Mail oder Passwort stimmt nicht.';
+    case 'auth/too-many-requests': return 'Zu viele Versuche. Warte einen Moment.';
+    case 'auth/network-request-failed': return 'Keine Verbindung zum Server.';
+    default: return 'Anmeldung fehlgeschlagen ('+c+').';
+  }
+}
+
+/* ========== Aktionen ========== */
+function abhaken(sid){
+  const tag = heute();
+  if (!daten.erledigt[sid]) daten.erledigt[sid] = {};
+  daten.erledigt[sid][tag] = true;
+  set(pfad('erledigt',sid,tag), true);
+  timer.rest=300; stopTimer();
+  render();
+}
+function zurueckholen(sid){
+  const tag = heute();
+  if (daten.erledigt[sid]) delete daten.erledigt[sid][tag];
+  remove(pfad('erledigt',sid,tag));
+  render();
+}
+function ueberspringen(sid){
+  const tag = heute();
+  if (!daten.skip[tag]) daten.skip[tag] = {};
+  daten.skip[tag][sid] = true;
+  set(pfad('skip',tag,sid), true);
+  timer.rest=300; stopTimer();
+  render();
+}
+function heutigerSchritt(){
+  const tag = heute(), skip = daten.skip[tag]||{};
+  const q = aktQuartal();
+  const offen = schritte().filter(s=>offenHeute(s) && !skip[s.id]);
+  if (!offen.length) return null;
+  const passend = offen.filter(s=>!s.ziel || s.ziel.q===0 || s.ziel.q<=q || q===0);
+  const liste = passend.length ? passend : offen;
+  // stabil über den Tag: Index aus dem Datum
+  const seed = tag.split('-').reduce((a,b)=>a+parseInt(b,10),0);
+  return liste[seed % liste.length];
+}
+
+/* ========== Timer ========== */
+function startTimer(){
+  if (timer.laeuft) { stopTimer(); return; }
+  timer.laeuft = true;
+  timer.handle = setInterval(()=>{
+    timer.rest--;
+    if (timer.rest<=0){ timer.rest=0; stopTimer(); }
+    document.querySelectorAll('[data-uhr]').forEach(e=>e.textContent=uhrText());
+    if (timer.rest===0) render();
+  },1000);
+  render();
+}
+function stopTimer(){ timer.laeuft=false; if(timer.handle){clearInterval(timer.handle);timer.handle=null;} }
+const uhrText = () => pad(Math.floor(timer.rest/60))+':'+pad(timer.rest%60);
+
+/* ========== Rendern ========== */
+function sanft(){ if (tippt){ nachtragen=true; return; } render(); }
+
+function render(){
+  const app = document.getElementById('app');
+  if (state.phase==='laedt'){ app.innerHTML='<p class="laedt">Einen Moment…</p>'; return; }
+  if (state.phase==='login'){ app.innerHTML=renderLogin(); bindeLogin(); return; }
+  let h = '<nav class="reiter">'
+    + [['dash','Dashboard'],['fuenf','5 Minuten'],['bingo','Bingo'],['road','Roadmap']]
+      .map(([k,l])=>'<button data-tab="'+k+'" class="'+(state.tab===k?'an':'')+'">'+l+'</button>').join('')
+    + '</nav>';
+  if (state.checkOffen) h += renderCheck();
+  else if (state.tab==='dash') h += renderDash();
+  else if (state.tab==='fuenf') h += renderFuenf();
+  else if (state.tab==='bingo') h += renderBingo();
+  else h += renderRoad();
+  h += '<div class="fuss"><button id="abmelden">Abmelden</button>'
+     + '<span>Ein verpasster Tag löscht nichts.</span></div>';
+  app.innerHTML = h;
+  binde();
+}
+
+function renderLogin(){
+  return '<div class="login"><h1>Jahresplan 2027</h1><p>Melde dich mit deinem Zugang an.</p>'
+    + '<input id="mail" type="email" placeholder="E-Mail" autocomplete="username" inputmode="email" autocapitalize="none">'
+    + '<input id="pw" type="password" placeholder="Passwort" autocomplete="current-password" enterkeyhint="go">'
+    + '<button id="anmelden">Anmelden</button><p class="fehler">'+esc(state.fehler)+'</p></div>';
+}
+
+function renderDash(){
+  const j = jahrAnteil();
+  const U = 2*Math.PI*46;
+  const voll = j.vor ? 0 : j.anteil;
+  let h = '';
+
+  const cf = checkFaellig();
+  if (cf) h += '<div class="banner"><span>Quartals-Check für Q'+cf+' steht an.</span>'
+    + '<button id="check-start">Jetzt durchgehen</button></div>';
+
+  h += '<div class="jahr"><div class="ring">'
+    + '<svg width="104" height="104" viewBox="0 0 104 104">'
+    + '<circle cx="52" cy="52" r="46" fill="none" stroke="#DBCBB8" stroke-width="7"/>'
+    + '<circle cx="52" cy="52" r="46" fill="none" stroke="#227E88" stroke-width="7" stroke-linecap="round"'
+    + ' stroke-dasharray="'+U+'" stroke-dashoffset="'+(U*(1-voll))+'"/></svg>'
+    + '<div class="innen">'
+    + (j.vor ? '<span class="proz">'+j.tage+'</span><span class="lab">Tage bis zum Start</span>'
+             : '<span class="proz">'+Math.round(voll*100)+'%</span><span class="lab">vom Jahr vorbei</span>')
+    + '</div></div>'
+    + '<div class="text"><h1>2027</h1><p class="wort">'+WORT+'</p></div></div>';
+
+  if (!state.online) h += '<p class="offline">Offline. Deine Haken werden gesendet, sobald du wieder Netz hast.</p>';
+
+  const gesamt = Math.round(ZIELE.reduce((a,z)=>a+zielFortschritt(z),0)/ZIELE.length*100);
+  const bingoN = Object.keys(daten.bingo).filter(k=>daten.bingo[k] && +k!==FREI).length;
+  h += '<div class="kennzahlen">'
+    + '<div class="kz"><b>'+gesamt+'%</b><span>Fortschritt gesamt</span></div>'
+    + '<div class="kz"><b>'+serie()+'</b><span>Tage Serie</span></div>'
+    + '<div class="kz"><b>'+alleErledigungen()+'</b><span>Schritte erledigt</span></div>'
+    + '<div class="kz"><b>'+bingoN+'</b><span>Bingo-Felder</span></div>'
+    + '</div>';
+
+  const s = heutigerSchritt();
+  h += '<div class="heute"><div class="kopf">Dein 5-Minuten-Schritt heute</div>';
+  if (!s){
+    h += '<p class="schritt">Für heute ist alles abgehakt.</p>'
+       + '<p class="herkunft">Morgen gehts weiter.</p>';
+  } else {
+    h += '<p class="schritt">'+esc(s.titel)+'</p>'
+      + '<p class="herkunft">'+(s.ziel?esc(s.ziel.t):'Eigener Schritt')+'</p>'
+      + '<p class="uhr" data-uhr>'+uhrText()+'</p>'
+      + '<div class="knoepfe">'
+      + '<button class="start" id="t-start">'+(timer.laeuft?'Pause':'Start')+'</button>'
+      + '<button class="haupt" data-fertig="'+s.id+'">Erledigt</button>'
+      + '<button data-skip="'+s.id+'">Überspringen</button>'
+      + '</div>';
+  }
+  h += '</div>';
+
+  h += '<h2>Deine Bereiche</h2>';
+  BEREICHE.forEach(([k,label])=>{
+    const zs = ZIELE.filter(z=>z.b===k);
+    h += '<section class="bereich"><h3>'+label+'</h3>';
+    if (!zs.length) h += '<p class="leer-hinweis">Noch kein Ziel</p>';
+    zs.forEach(z=>{
+      const p = zielFortschritt(z);
+      h += '<div class="ziel-zeile"><div class="ziel-kopf"><span class="t">'+esc(z.t)+'</span>'
+        + '<span class="p">'+Math.round(p*100)+'%</span></div>'
+        + '<div class="balken"><i class="'+(p>=1?'fertig':'')+'" style="width:'+(p*100)+'%"></i></div></div>';
+    });
+    h += '</section>';
+  });
+
+  h += '<h2>365 Tage</h2><p class="klein">Jeder Tag mit mindestens einem erledigten Schritt wird gefüllt.</p>';
+  const tage = tageMitSchritt();
+  let dots = '';
+  const d = new Date(JAHR,0,1);
+  while (d.getFullYear()===JAHR){
+    const t = iso(d);
+    dots += '<i class="tag'+(tage.has(t)?' voll':'')+(t===heute()?' heute':'')+'" title="'+t+'"></i>';
+    d.setDate(d.getDate()+1);
+  }
+  h += '<div class="punkte-jahr">'+dots+'</div>';
+  return h;
+}
+
+function renderFuenf(){
+  const tag = heute();
+  const alle = schritte();
+  const offen = alle.filter(offenHeute);
+  const fertig = alle.filter(s=>!offenHeute(s));
+  const liste = state.filter==='offen' ? offen : (state.filter==='heute' ? alle.filter(s=>erl(s.id).includes(tag)) : alle);
+
+  let h = '<div class="timer-gross"><div class="uhr" data-uhr>'+uhrText()+'</div>'
+    + '<div class="knoepfe">'
+    + '<button class="start" id="t-start">'+(timer.laeuft?'Pause':'Start')+'</button>'
+    + '<button id="t-reset">Zurücksetzen</button>'
+    + '</div><p class="klein" style="margin-top:.75rem">Timer läuft, du hakst unten ab.</p></div>';
+
+  h += '<div class="filter">'
+    + [['offen','Offen ('+offen.length+')'],['heute','Heute erledigt'],['alle','Alle ('+alle.length+')']]
+      .map(([k,l])=>'<button data-filter="'+k+'" class="'+(state.filter===k?'an':'')+'">'+l+'</button>').join('')
+    + '</div>';
+
+  h += '<div class="neu-feld"><span class="haken"></span>'
+    + '<input id="neuer-schritt" placeholder="Eigenen Schritt hinzufügen" enterkeyhint="done"></div>';
+
+  if (!liste.length) h += '<p class="leer-hinweis" style="padding:1rem 0">Hier ist gerade nichts.</p>';
+
+  liste.forEach(s=>{
+    const ist = !offenHeute(s);
+    h += '<div class="s-zeile'+(ist?' fertig':'')+'">'
+      + '<button class="haken" data-toggle="'+s.id+'" aria-label="'+(ist?'Haken entfernen':'Erledigt')+'">'
+      + '<svg viewBox="0 0 19 19" fill="none"><path d="M5 9.7l2.8 2.8L14 6.3" stroke="#F0E5D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      + '</button>'
+      + '<span class="s-text">'+esc(s.titel)
+      + '<small>'+(s.ziel?esc(s.ziel.t):'Eigener Schritt')
+      + (s.ziel&&s.ziel.w?' · wiederholbar':'')+'</small></span>'
+      + (s.eigen?'<button class="s-weg" data-weg="'+s.eigen+'" aria-label="Löschen">×</button>':'')
+      + '</div>';
+  });
+  if (state.filter==='offen' && fertig.length)
+    h += '<p class="klein" style="margin-top:1rem">'+fertig.length+' Schritte sind erledigt oder heute schon abgehakt.</p>';
+  return h;
+}
+
+function renderBingo(){
+  let reihen = [];
+  for (let r=0;r<5;r++) reihen.push([0,1,2,3,4].map(c=>r*5+c));
+  for (let c=0;c<5;c++) reihen.push([0,1,2,3,4].map(r=>r*5+c));
+  reihen.push([0,6,12,18,24]); reihen.push([4,8,12,16,20]);
+  const an = i => i===FREI || !!daten.bingo[i];
+  const bingo = reihen.some(r=>r.every(an));
+
+  let h = '<h2 style="margin-top:.5rem">Ziele-Bingo</h2>'
+    + '<p class="klein">Kleine Erfolge aus deinen Zielen. Antippen, wenn du einen hast.</p>'
+    + '<div class="bingo">'
+    + BINGO.map((t,i)=>'<button class="feld'+(i===FREI?' frei':(an(i)?' an':''))+'"'
+        + (i===FREI?' disabled':' data-feld="'+i+'"')+'>'+esc(t)+'</button>').join('')
+    + '</div>';
+  if (bingo) h += '<p class="bingo-ruf">Bingo!</p>';
+  return h;
+}
+
+function renderRoad(){
+  const q = aktQuartal();
+  let h = '<h2 style="margin-top:.5rem">Roadmap 2027</h2>';
+  QUARTALE.forEach(Q=>{
+    const zs = ZIELE.filter(z=>z.q===Q.n);
+    h += '<div class="quartal'+(q===Q.n?' jetzt':'')+'">'
+      + '<div class="q-kopf"><h3>'+Q.t+'</h3>'+(q===Q.n?'<span class="jetzt-tag">läuft</span>':'')+'</div>'
+      + '<p class="fokus">'+Q.f+'</p><ul>'
+      + zs.map(z=>'<li>'+esc(z.t)+' · '+Math.round(zielFortschritt(z)*100)+'%</li>').join('')
+      + '</ul></div>';
+  });
+  const dauer = ZIELE.filter(z=>z.q===0);
+  h += '<h2>Das ganze Jahr durch</h2><div class="quartal"><ul>'
+    + dauer.map(z=>'<li>'+esc(z.t)+' · '+Math.round(zielFortschritt(z)*100)+'%</li>').join('')
+    + '</ul></div>'
+    + '<p class="klein" style="margin-top:1rem">Alle 13 Wochen fragt die Seite nach: behalten, kleiner machen oder loslassen.</p>'
+    + '<button class="filter" id="check-start" style="margin-top:.5rem;text-decoration:underline">Quartals-Check jetzt öffnen</button>';
+  return h;
+}
+
+function renderCheck(){
+  const q = aktQuartal() || 1;
+  const bisher = daten.check['q'+q] || {};
+  let h = '<h2 style="margin-top:.5rem">Quartals-Check Q'+q+'</h2>'
+    + '<p class="klein">Für jedes Ziel: behalten, kleiner machen oder loslassen. Nichts davon ist ein Scheitern.</p>';
+  ZIELE.forEach(z=>{
+    const w = bisher[z.id];
+    h += '<div class="check-zeile"><p>'+esc(z.t)+'</p><div class="wahl">'
+      + [['behalten','Behalten'],['kleiner','Kleiner machen'],['los','Loslassen']]
+        .map(([k,l])=>'<button data-check="'+z.id+'" data-wahl="'+k+'" class="'+(w===k?'an':'')+'">'+l+'</button>').join('')
+      + '</div></div>';
+  });
+  h += '<div style="margin-top:1.5rem"><button id="check-fertig" class="feld" style="aspect-ratio:auto;padding:.75rem 1.25rem;background:var(--pflaume);color:var(--sand);border:0;font-size:.9375rem;font-weight:600">Fertig</button></div>';
+  return h;
+}
+
+/* ========== Ereignisse ========== */
+function bindeLogin(){
+  const mail=document.getElementById('mail'), pw=document.getElementById('pw'), btn=document.getElementById('anmelden');
+  const los = async ()=>{
+    btn.disabled=true; btn.textContent='Melde an…';
+    try { await signInWithEmailAndPassword(auth, mail.value.trim(), pw.value); }
+    catch(e){
+      state.fehler=fehlerText(e.code||'');
+      document.querySelector('.fehler').textContent=state.fehler;
+      btn.disabled=false; btn.textContent='Anmelden'; pw.value='';
+    }
+  };
+  btn.onclick=los;
+  pw.onkeydown=e=>{ if(e.key==='Enter') los(); };
+  mail.onkeydown=e=>{ if(e.key==='Enter') pw.focus(); };
+}
+
+function binde(){
+  document.querySelectorAll('input').forEach(el=>{
+    el.addEventListener('focus',()=>{tippt=true;});
+    el.addEventListener('blur',()=>{tippt=false; if(nachtragen){nachtragen=false;render();}});
+  });
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+    state.tab=b.dataset.tab; state.checkOffen=false; window.scrollTo(0,0); render(); });
+
+  const ts=document.getElementById('t-start'); if(ts) ts.onclick=startTimer;
+  const tr=document.getElementById('t-reset'); if(tr) tr.onclick=()=>{ stopTimer(); timer.rest=300; render(); };
+
+  document.querySelectorAll('[data-fertig]').forEach(b=>b.onclick=()=>abhaken(b.dataset.fertig));
+  document.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>ueberspringen(b.dataset.skip));
+  document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{
+    const sid=b.dataset.toggle;
+    const s=schritte().find(x=>x.id===sid);
+    offenHeute(s) ? abhaken(sid) : zurueckholen(sid);
+  });
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{ state.filter=b.dataset.filter; render(); });
+
+  document.querySelectorAll('[data-feld]').forEach(b=>b.onclick=()=>{
+    const i=b.dataset.feld;
+    if (daten.bingo[i]){ delete daten.bingo[i]; remove(pfad('bingo',i)); }
+    else { daten.bingo[i]=true; set(pfad('bingo',i),true); }
+    render();
+  });
+
+  const ns=document.getElementById('neuer-schritt');
+  if (ns) ns.onkeydown=e=>{
+    if (e.key!=='Enter') return;
+    const w=ns.value.trim(); if(!w) return;
+    const r=push(pfad('eigene'));
+    daten.eigene[r.key]={titel:w};
+    ns.value=''; render();
+    set(r,{titel:w});
+    const f=document.getElementById('neuer-schritt'); if(f) f.focus();
+  };
+  document.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.weg; delete daten.eigene[k]; remove(pfad('eigene',k)); render();
+  });
+
+  const cs=document.getElementById('check-start');
+  if (cs) cs.onclick=()=>{ state.checkOffen=true; window.scrollTo(0,0); render(); };
+  document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{
+    const q='q'+(aktQuartal()||1), z=b.dataset.check, w=b.dataset.wahl;
+    if(!daten.check[q]) daten.check[q]={};
+    daten.check[q][z]=w; set(pfad('check',q,z),w); render();
+  });
+  const cf=document.getElementById('check-fertig');
+  if (cf) cf.onclick=()=>{ state.checkOffen=false; state.tab='dash'; window.scrollTo(0,0); render(); };
+
+  const ab=document.getElementById('abmelden'); if(ab) ab.onclick=()=>signOut(auth);
+}
+</script>
+</body>
+</html>
